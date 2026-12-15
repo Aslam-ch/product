@@ -1,0 +1,72 @@
+@baseUrl = http://127.0.0.1:8000
+@username = api_demo
+@password = ChangeThisPassword!482
+@productId = 1
+
+### Register a user (run once; skip if the username already exists)
+# @name register
+POST {{baseUrl}}/api/register/
+Content-Type: application/json
+
+{
+  "username": "{{username}}",
+  "email": "api-demo@example.com",
+  "password": "{{password}}"
+}
+
+### Get an authentication token
+# @name auth
+POST {{baseUrl}}/api/token/
+Content-Type: application/json
+
+{
+  "username": "{{username}}",
+  "password": "{{password}}"
+}
+
+### List products
+GET {{baseUrl}}/api/products/
+Authorization: Token {{auth.response.body.$.token}}
+
+### Create a product
+POST {{baseUrl}}/api/products/
+Authorization: Token {{auth.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "product_name": "Demo Product",
+  "product_code": "DEMO-001",
+  "category": "Demo",
+  "price": "19.99",
+  "stock_quantity": 10
+}
+
+### Get a product by ID
+GET {{baseUrl}}/api/products/{{productId}}/
+Authorization: Token {{auth.response.body.$.token}}
+
+### Replace a product
+PUT {{baseUrl}}/api/products/{{productId}}/
+Authorization: Token {{auth.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "product_name": "Updated Demo Product",
+  "product_code": "DEMO-001",
+  "category": "Demo",
+  "price": "24.99",
+  "stock_quantity": 12
+}
+
+### Update selected product fields
+PATCH {{baseUrl}}/api/products/{{productId}}/
+Authorization: Token {{auth.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "stock_quantity": 15
+}
+
+### Delete a product (change productId first; this is permanent)
+DELETE {{baseUrl}}/api/products/{{productId}}/
+Authorization: Token {{auth.response.body.$.token}}
